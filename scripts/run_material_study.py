@@ -23,14 +23,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--metadata",
         type=Path,
-        default=ROOT / "data" / "sample" / "material_trials.csv",
+        default=ROOT / "data" / "metadata" / "material_trials.csv",
         help="CSV with trial metadata.",
     )
     parser.add_argument(
         "--out",
         type=Path,
-        default=ROOT / "data" / "results" / "material_classification_summary.csv",
-        help="Output summary CSV.",
+        default=ROOT / "reports" / "material_classification_summary.csv",
+        help="Output summary CSV (default: reports/material_classification_summary.csv).",
     )
     parser.add_argument("--fmin", type=float, default=1.0, help="Minimum FFT frequency in Hz.")
     parser.add_argument("--fmax", type=float, default=80.0, help="Maximum FFT frequency in Hz.")

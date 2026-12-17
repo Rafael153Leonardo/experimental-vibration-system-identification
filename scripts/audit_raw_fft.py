@@ -30,8 +30,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--out-dir",
         type=Path,
-        default=ROOT / "data" / "results",
-        help="Output directory for audit CSV files.",
+        default=ROOT / "reports" / "fft",
+        help="Output directory for audit CSV files (default: reports/fft).",
     )
     parser.add_argument("--fmin", type=float, default=1.0, help="Minimum FFT frequency in Hz.")
     parser.add_argument("--fmax", type=float, default=80.0, help="Maximum FFT frequency in Hz.")

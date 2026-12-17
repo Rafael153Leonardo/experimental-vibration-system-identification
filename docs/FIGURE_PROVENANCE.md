@@ -12,13 +12,23 @@ figures marked *regenerated 2026-07* below were re-exported by the repo scripts
 source" column still records where each analysis came from; the original loose
 files remain the historical reference.
 
-## `figures/generated/` — reproducible now
+## Local outputs
+
+The [analysis commands](../scripts/README.md) write to `figures/generated/`
+by default. Paths in this table are relative to that folder. The following
+sections describe the published copies, which can have different filenames.
 
 | Figure | Script in this repo |
 | --- | --- |
-| `signal.png`, `fft.png`, `envelope_fit.png`, `cwt_scalogram.png` | `scripts/run_basic_analysis.py` |
+| `signal.png`, `noisy_vs_filtered.png`, `fft.png`, `envelope_fit.png`, `cwt_scalogram.png` | `scripts/run_basic_analysis.py` |
 | `sensor/dynamics_plus_sensor_fit.png`, `sensor/sensor_output_map.png` | `scripts/run_sensor_identification.py` |
-| `sensor/sensor_nonlinearity_fit.png`, `sensor/sensor_residual_*.png` | `scripts/run_sensor_residual.py` |
+| `sensor/sensor_nonlinearity_fit.png`, `sensor/sensor_residual_*.png`, `sensor/sensor_response_surface_slice.png`, `sensor/sindy_linear_model_subtraction.png` | `scripts/run_sensor_residual.py` |
+| `advanced/havok_*.png`, `advanced/sindy_simulation.png`, `advanced/pinn_fit.png` | `scripts/run_advanced_analysis.py` with PySINDy and `--run-pinn` for the optional fits |
+| `advanced/duffing_global_envelope_fit.png` | `scripts/run_global_fit.py` |
+| `advanced/backbone_damping.png` | `scripts/run_backbone_damping.py` |
+| `advanced/digital_twin.png` | `scripts/run_digital_twin.py` |
+| `story/01_measurement.png`, `story/02_modal_ladder.png`, `story/03_verdict.png` | `scripts/make_story_figures.py` |
+| `story/cover_signal_to_physics.gif` | `scripts/make_cover_gif.py` |
 
 ## `figures/main/` — original workflow
 
@@ -59,6 +69,11 @@ files remain the historical reference.
 | `sensor_residual_projection(_3d).png` | SVD projections of the residual | — | 🟡 variation (same residual, different projection) |
 
 ## `figures/story/` — narrative figures (July 2026)
+
+The measurement plot computes the peak from one recording. The ±0.001 Hz
+annotation is a fixed label from the original figure. For the observed spread
+across records, use the `processed_std_hz` column in the
+[archived group summary](../data/results/raw_fft_group_summary.csv).
 
 | Figure | Source |
 | --- | --- |

@@ -123,7 +123,7 @@ In the theoretical function, `L = 0.27` and `h = 0.003` while the comments say
 "30 cm" and "2.33 mm". The inverse function uses `L = 0.30`, `h = 0.00233`. The
 port (`materials.py`) explicitly adopts `L = 0.30 m`, `h = 2.33 mm` for the
 plastic ruler, with the inox geometry documented in
-`data/sample/material_trials.csv`.
+[the trial metadata](../data/metadata/material_trials.csv).
 
 ### D. Euler-Bernoulli without tip mass
 
@@ -135,8 +135,8 @@ the material study.
 **Data provenance (verified):** the repo inox samples are genuine —
 `sample_inox_raw_calibrated.csv` is numerically identical to
 `Dataset_sensor/inox/dados_calibrados_01.csv`. The inox is a reproducible
-ensemble (29 + 10 files, f₀ ≈ 4.98 Hz, std ±0.001–0.011 Hz), **not** an isolated
-data point. The professor's `dados_perfeitos.csv` (18.7 Hz) is a separate file,
+ensemble of [39 archived records](RAW_FFT_AUDIT.md) with a median of 4.982 Hz.
+The professor's `dados_perfeitos.csv` (18.7 Hz) is a separate file,
 used only as a signal baseline / Duffing fit — it does not enter the inox
 classification.
 

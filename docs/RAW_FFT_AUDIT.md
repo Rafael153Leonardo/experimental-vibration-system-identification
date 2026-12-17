@@ -1,16 +1,26 @@
 # Raw FFT Audit
 
-This audit was run against the original local project tree:
+## Public sample
 
-```text
-C:\Users\rafael\PycharmProjects\pythonProject3_TCC
+From the repository root, audit the three [public signals](../data/sample/)
+using the same frequency range and denoising settings as the original audit.
+
+```bash
+python scripts/audit_raw_fft.py --root data/sample --fmin 1 --fmax 80 --no-denoise
 ```
 
-Command:
+Inspect `reports/fft/raw_fft_audit.csv` for individual peaks and
+`reports/fft/raw_fft_group_summary.csv` for the summary. The three signals
+share a folder, so the local group mixes steel and baseline records.
+For a study by specimen, use the [trial metadata](../data/metadata/material_trials.csv)
+and `python scripts/run_material_study.py`.
 
-```text
-python scripts\audit_raw_fft.py --root C:\Users\rafael\PycharmProjects\pythonProject3_TCC --fmin 1 --fmax 80 --no-denoise
-```
+## Historical collection
+
+The original audit used the same options with `--root` pointing to the full
+research workspace. The published [per-file table](../data/results/raw_fft_audit.csv)
+and [group summary](../data/results/raw_fft_group_summary.csv) preserve the
+results. Repeating the full scan requires the original recordings.
 
 The script scanned `419` CSV files and successfully computed FFT peaks for
 `411` files. The remaining files are non-time-series reports, unrelated radar
@@ -65,9 +75,7 @@ raw and processed datasets consistently identify a natural frequency near
 extraction; it came from incomplete or mixed metadata about the experimental
 geometry, tip paper target, and folder lineage.
 
-Detailed outputs:
-
-```text
-data/results/raw_fft_audit.csv
-data/results/raw_fft_group_summary.csv
-```
+The 29 records from `Dataset_sensor/inox` and 10 from `inox/dados` have a
+combined median of **4.982 Hz** in the `processed_frequency_hz` column.
+This calculation uses the archived rows directly and excludes derived
+synchronized copies.

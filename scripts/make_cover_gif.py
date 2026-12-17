@@ -8,6 +8,7 @@ physical number out.
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -23,15 +24,26 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from vibration_id.pipeline import decimate, load_clean_signal
 
-STORY = ROOT / "figures" / "story"
-
 SWEEP_SECONDS = 12.0
 N_FRAMES = 80
 FPS = 18
 HOLD_FRAMES = 20
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Generate the README cover GIF from the inox sample.")
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=ROOT / "figures" / "generated" / "story",
+        help="Output directory for the GIF (default: figures/generated/story).",
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
+    args = parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
     cleaned = load_clean_signal(ROOT / "data" / "sample" / "sample_inox_raw_calibrated.csv")
     t, x = decimate(cleaned.t, cleaned.clean, 6000)
     mask = t <= SWEEP_SECONDS
@@ -73,8 +85,7 @@ def main() -> None:
 
     frame_ms = int(round(1000.0 / FPS))
     durations = [frame_ms] * (len(frames) - 1) + [frame_ms * HOLD_FRAMES]
-    STORY.mkdir(parents=True, exist_ok=True)
-    out = STORY / "cover_signal_to_physics.gif"
+    out = args.out / "cover_signal_to_physics.gif"
     frames[0].save(
         out,
         save_all=True,

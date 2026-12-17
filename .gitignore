@@ -18,7 +18,11 @@ env/
 # Notebooks
 .ipynb_checkpoints/
 
-# Generated figures and reports
+# Local outputs and editable installs
+*.egg-info/
+build/
+dist/
+data/generated/
 figures/generated/
 reports/
 /*.png
