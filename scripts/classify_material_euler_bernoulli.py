@@ -31,7 +31,7 @@ def parse_args() -> argparse.Namespace:
         help=(
             "Input CSV used to extract the dominant frequency by FFT. The default is the inox "
             "ruler sample, the one public sample with fully documented geometry (the 18 Hz "
-            "baseline has none — see data/sample/material_trials.csv)."
+            "baseline has none — see data/metadata/material_trials.csv)."
         ),
     )
     parser.add_argument(

@@ -1,65 +1,59 @@
-# Project Structure
+# Project structure
 
-The original research folder contained exploratory scripts, notebooks, raw data,
-processed data, and generated figures in the same tree. This public version is
-split into stable project areas.
+[Documentation](README.md) · [Commands](../scripts/README.md) · [Data](../data/README.md)
 
-## Core Modules
+The [Arduino sketch](../hardware/arduino/AMM.ino) records the signal.
+The [scripts](../scripts/) select recordings and analysis options, call
+[the Python package](../src/vibration_id/) and write local results. The
+[tests](../tests/) cover the numerical methods, public inputs and output paths.
 
-```text
-io.py                 CSV loading and normalization
-preprocessing.py      offset removal, onset detection, denoising, velocity
-spectral.py           FFT, PSD, dominant frequency
-damping.py            Hilbert envelope and exponential damping fit
-wavelet_analysis.py   CWT, DWT energy, dominant mode reconstruction
-materials.py          Euler-Bernoulli beam model (with tip-mass correction) and material ranking
-beam_modes.py         cantilever modal ladder: separate clamp quality from material
-sindy_model.py        optional SINDy oscillator identification
-nonlinear_id.py       Duffing dynamics + polynomial sensor output map h(q)
-global_fit.py         3-stage global Duffing fit with nonlinear damping
-backbone.py           backbone curve (stiffness linear?) + linear-vs-nonlinear damping law
-digital_twin.py       end-to-end forward model: EB modes + nonlinear damping + sensor map
-sensor_residual.py    linear-model residual analysis for the sensor nonlinearity
-ssa.py                ensemble-SVD reconstruction across repeated experiments
-havok.py              Hankel matrix, SVD and HAVOK identification
-pinn.py               two-stage PINN with trainable physical parameters
-synthetic.py          synthetic damped oscillator generation
-plotting.py           figure writers used by scripts
-```
+For example, follow [the material classifier](../scripts/classify_material_euler_bernoulli.py)
+through `pipeline.load_clean_signal`, `spectral.dominant_frequency` and
+`materials.young_modulus_from_frequency`. The [batch study](../scripts/run_material_study.py)
+uses the same functions with [trial metadata](../data/metadata/material_trials.csv).
 
-## Hardware
+## Read and clean signals
 
-```text
-hardware/arduino/AMM.ino   Arduino Uno acquisition sketch
-figures/setup/             acquisition rig and sensor mounting photos
-figures/sensor/            sensor residual, response and phase-space figures
-```
+| Module | Responsibility |
+| --- | --- |
+| [`io.py`](../src/vibration_id/io.py) | CSV parsing, time units and column selection |
+| [`pipeline.py`](../src/vibration_id/pipeline.py) | Shared loading, cleaning and decimation routines |
+| [`preprocessing.py`](../src/vibration_id/preprocessing.py) | Offset removal, onset detection, denoising and velocity |
+| [`synthetic.py`](../src/vibration_id/synthetic.py) | Seeded damped oscillator |
 
-## Interactive
+## Measure vibration
 
-```text
-interactive/digital_twin.html   client-side digital twin (no build step): drag E, L, h,
-                                 tip mass, Q, drive frequency and watch the signal, spectrum,
-                                 resonance sweep and material verdict update live. The physics
-                                 is a JS port of src/vibration_id/digital_twin.py.
-```
+| Module | Responsibility |
+| --- | --- |
+| [`spectral.py`](../src/vibration_id/spectral.py) | FFT, interpolated peak frequency and Welch power spectrum |
+| [`damping.py`](../src/vibration_id/damping.py) | Hilbert envelope, exponential decay and quality factor |
+| [`wavelet_analysis.py`](../src/vibration_id/wavelet_analysis.py) | CWT, DWT energy and dominant-mode reconstruction |
+| [`ssa.py`](../src/vibration_id/ssa.py) | SVD reconstruction across repeated recordings |
+| [`plotting.py`](../src/vibration_id/plotting.py) | Signal, spectrum, envelope and scalogram plots |
 
-Open it directly in a browser, or serve the repo root (``python -m http.server``)
-and visit ``/interactive/digital_twin.html``.
+## Identify the dynamics
 
-## Recommended Notebook Story
+| Module | Responsibility |
+| --- | --- |
+| [`sindy_model.py`](../src/vibration_id/sindy_model.py) | Linear oscillator identification with PySINDy |
+| [`nonlinear_id.py`](../src/vibration_id/nonlinear_id.py) | Duffing dynamics and polynomial sensor response |
+| [`global_fit.py`](../src/vibration_id/global_fit.py) | Three-stage global Duffing fit with nonlinear damping |
+| [`backbone.py`](../src/vibration_id/backbone.py) | Frequency versus amplitude and comparison of damping laws |
+| [`sensor_residual.py`](../src/vibration_id/sensor_residual.py) | Linear-model subtraction and sensor nonlinearity |
+| [`havok.py`](../src/vibration_id/havok.py) | Hankel matrix, SVD and HAVOK regression |
+| [`pinn.py`](../src/vibration_id/pinn.py) | Two-stage physics-informed neural network with trainable parameters |
 
-```text
-01_data_cleaning_and_calibration.ipynb
-02_fft_psd_analysis.ipynb
-03_wavelet_hilbert_damping.ipynb
-04_sindy_system_identification.ipynb
-05_havok_svd_advanced.ipynb
-06_pinn_optional.ipynb
-```
+## Connect the signal to the beam
 
-Keep notebooks output-light and call functions from `src/vibration_id` instead
-of redefining long code blocks in each notebook.
+| Module | Responsibility |
+| --- | --- |
+| [`materials.py`](../src/vibration_id/materials.py) | Euler–Bernoulli forward and inverse models, tip mass and material ranking |
+| [`beam_modes.py`](../src/vibration_id/beam_modes.py) | Cantilever mode ratios and the clamp diagnostic |
+| [`digital_twin.py`](../src/vibration_id/digital_twin.py) | Beam modes, nonlinear damping and the sensor map in one forward model |
 
-Material metadata lives in `data/sample/material_trials.csv`; original dataset
-group notes are documented in `docs/MATERIAL_DATASETS.md`.
+## Explore and publish results
+
+- Open [digital_twin.html](../interactive/digital_twin.html) locally to explore the JavaScript version of the model. It has no build step.
+- Browse the [setup photos](../figures/setup/), [experiment story](../figures/story/), [baseline plots](../figures/main/), [sensor results](../figures/sensor/) and [advanced models](../figures/advanced/). The [figure guide](FIGURE_PROVENANCE.md) documents their sources.
+- See the [notebook guide](../notebooks/README.md) for the suggested learning sequence and corresponding scripts.
+- Keep new runs in `figures/generated/`, `data/generated/` and `reports/`. Review the [data policy](DATA_POLICY.md) before publishing additional data.

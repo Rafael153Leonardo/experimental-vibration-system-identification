@@ -1,4 +1,4 @@
-# Technical Narrative: Experimental Acquisition, Sensor Calibration and System Identification
+# Experimental acquisition, sensor calibration and system identification
 
 This project grew out of a homemade experimental setup to measure mechanical
 vibrations and turn the acquired signal into interpretable physical parameters.
@@ -9,6 +9,10 @@ identification and physical-model fitting.
 The main goal was to start from a real raw signal and arrive at a quantitative
 description of the system: natural frequency, damping, nonlinear sensor response
 and an approximate dynamic model of the oscillator.
+
+This account follows the original research notebooks. Sections 8–11 describe
+the historical 18 Hz analysis. For the steel ruler at 4.982 Hz, see the
+[material study](MATERIAL_DATASETS.md) and the [reproduction commands](../scripts/README.md).
 
 ## 1. Experimental Acquisition Setup
 
@@ -34,53 +38,13 @@ signal synchronization, frequency estimation and model fitting.
 
 ## 2. Arduino Acquisition Code
 
-The code used on the Arduino is saved at `hardware/arduino/AMM.ino`. The routine
+The [Arduino sketch](../hardware/arduino/AMM.ino)
 uses analog input `A0`, sets a sampling period of `1000 us` (roughly `1000 Hz`),
 speeds up the ADC reading and streams two columns: `tempo_us` and
 `leitura_bruta`.
 
-```cpp
-const int sensorPin = A0;
-const unsigned long Ts_us = 1000; // 1000 Hz
-
-unsigned long t0;
-unsigned long nextSampleTime;
-
-void setup() {
-  Serial.begin(2000000);
-  pinMode(sensorPin, INPUT);
-
-  ADCSRA &= ~(bit(ADPS0) | bit(ADPS1) | bit(ADPS2));
-  ADCSRA |= bit(ADPS2) | bit(ADPS0);
-
-  t0 = micros();
-  nextSampleTime = micros();
-
-  Serial.println("tempo_us,leitura_bruta");
-}
-
-void loop() {
-  unsigned long now = micros();
-
-  if ((long)(now - nextSampleTime) >= 0) {
-    int raw_value = analogRead(sensorPin);
-
-    Serial.print(now - t0);
-    Serial.print(",");
-    Serial.println(raw_value);
-
-    nextSampleTime += Ts_us;
-  }
-}
-```
-
-The main decisions at this stage were:
-
-- use analog channel `A0` to capture the sensor's continuous response;
-- work with `Ts_us = 1000`, keeping sampling around `1000 Hz`;
-- use `Serial.begin(2000000)` to reduce the transmission bottleneck;
-- change the ADC prescaler to cut `analogRead` latency;
-- save the raw data to preserve the original experimental information.
+The serial rate is 2,000,000 baud. The [data guide](../data/README.md)
+shows how to load the raw counts and convert the timestamps to seconds.
 
 ## 3. Modifying and Calibrating the TCRT5000 Sensor
 
@@ -323,13 +287,7 @@ source of raw data.
 
 ## 13. Original Sources Used
 
-The original files used to organize this narrative were:
-
-```text
-C:\Users\rafael\Documents\arduino\AMM\AMM.ino
-C:\Users\rafael\Downloads\TCRT5000.PDF
-C:\Users\rafael\PycharmProjects\pythonProject3_TCC\prof\definitivo.ipynb
-```
-
-The TCRT5000 datasheet was used as a technical reference and is not redistributed
-in this repository.
+The [Arduino sketch](../hardware/arduino/AMM.ino), the original
+`prof/definitivo.ipynb` notebook and the TCRT5000 datasheet informed this
+account. The [source map](SOURCE_MAPPING.md) connects the research files
+to their public equivalents. The datasheet remains a separate reference.

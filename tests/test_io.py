@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -49,3 +51,16 @@ def test_non_finite_rows_are_dropped(tmp_path):
     out = load_signal_csv(path, time_unit="s")
 
     assert len(out) == 2  # only the fully-finite rows survive
+
+
+def test_public_samples_are_readable_signals_and_trial_paths_resolve():
+    root = Path(__file__).resolve().parents[1]
+    trials = pd.read_csv(root / "data/metadata/material_trials.csv")
+    samples = set((root / "data/sample").glob("*.csv"))
+    recordings = {root / path for path in trials["file_path"].dropna()}
+
+    assert recordings and recordings <= samples
+    for path in samples:
+        signal = load_signal_csv(path)
+        assert len(signal) >= 8, path.name
+        assert signal["time_s"].iloc[-1] > 0, path.name

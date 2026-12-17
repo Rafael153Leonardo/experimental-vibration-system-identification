@@ -1,4 +1,4 @@
-"""Generate the narrative figures used by the README (figures/story/).
+"""Generate the narrative figures used by the README.
 
 Each figure is one act of the steel-ruler detective story:
 
@@ -17,6 +17,7 @@ the public samples).
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -33,8 +34,6 @@ from vibration_id.beam_modes import CANTILEVER_BETA_L
 from vibration_id.materials import BeamGeometry, young_modulus_from_frequency
 from vibration_id.pipeline import load_clean_signal
 from vibration_id.spectral import compute_fft, dominant_frequency
-
-STORY = ROOT / "figures" / "story"
 
 # Measured forced-resonance frequencies (docs/ORIGINAL_CODE_AUDIT.md)
 FORCED_MODES_HZ = [5.01, 31.2, 86.8, 173.5]
@@ -68,7 +67,18 @@ MATERIAL_BANDS = [
 ]
 
 
-def fig_01_measurement() -> None:
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Generate the three narrative figures for the README.")
+    parser.add_argument(
+        "--out",
+        type=Path,
+        default=ROOT / "figures" / "generated" / "story",
+        help="Output directory for the PNG files (default: figures/generated/story).",
+    )
+    return parser.parse_args()
+
+
+def fig_01_measurement(out: Path) -> None:
     cleaned = load_clean_signal(ROOT / "data" / "sample" / "sample_inox_raw_calibrated.csv")
     t, x = cleaned.t, cleaned.clean
     f0 = dominant_frequency(t, x, fmin=1.0, fmax=80.0)
@@ -99,11 +109,11 @@ def fig_01_measurement() -> None:
     ax_fft.grid(True, alpha=0.3)
 
     fig.tight_layout()
-    fig.savefig(STORY / "01_measurement.png", dpi=160)
+    fig.savefig(out / "01_measurement.png", dpi=160)
     plt.close(fig)
 
 
-def fig_02_modal_ladder() -> None:
+def fig_02_modal_ladder(out: Path) -> None:
     betas = np.asarray(CANTILEVER_BETA_L[:4])
     ideal_ratios = (betas / betas[0]) ** 2
     measured = np.asarray(FORCED_MODES_HZ)
@@ -143,11 +153,11 @@ def fig_02_modal_ladder() -> None:
     ax.legend()
     ax.grid(True, alpha=0.3, which="both")
     fig.tight_layout()
-    fig.savefig(STORY / "02_modal_ladder.png", dpi=160)
+    fig.savefig(out / "02_modal_ladder.png", dpi=160)
     plt.close(fig)
 
 
-def fig_03_verdict() -> None:
+def fig_03_verdict(out: Path) -> None:
     fig, ax = plt.subplots(figsize=(10, 4.2))
     for label, lo, hi in MATERIAL_BANDS:
         ax.axvspan(lo, hi, alpha=0.18, color="tab:blue")
@@ -204,17 +214,18 @@ def fig_03_verdict() -> None:
     ax.legend(loc="lower left", fontsize=9)
     ax.grid(True, alpha=0.3, axis="x", which="both")
     fig.tight_layout()
-    fig.savefig(STORY / "03_verdict.png", dpi=160)
+    fig.savefig(out / "03_verdict.png", dpi=160)
     plt.close(fig)
 
 
 def main() -> None:
-    STORY.mkdir(parents=True, exist_ok=True)
-    fig_01_measurement()
-    fig_02_modal_ladder()
-    fig_03_verdict()
+    args = parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    fig_01_measurement(args.out)
+    fig_02_modal_ladder(args.out)
+    fig_03_verdict(args.out)
     for name in ["01_measurement", "02_modal_ladder", "03_verdict"]:
-        print(f"figure: {STORY / (name + '.png')}")
+        print(f"figure: {args.out / (name + '.png')}")
 
 
 if __name__ == "__main__":
